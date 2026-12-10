@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { marked } from 'marked';
+import { SITE_REPO } from '../links.js';
 
 // Every .md file in /learnings shows up here. General notes and one note per issue are kept apart.
 const general = import.meta.glob('/learnings/*.md', { query: '?raw', import: 'default', eager: true });
@@ -17,7 +18,10 @@ const idOf = (p) => 'note-' + p.split('/').pop().replace('.md', '');
 function Note({ path, md }) {
   return (
     <div className="learning md" id={idOf(path)}>
-      <div className="file">{path.replace('/learnings/', 'learnings/')}</div>
+      <div className="file">
+        <span>{path.replace('/learnings/', 'learnings/')}</span>
+        <a href={`${SITE_REPO}/edit/main${path}`} target="_blank" rel="noreferrer">Write in this note on GitHub ↗</a>
+      </div>
       <div dangerouslySetInnerHTML={{ __html: marked.parse(md) }} />
     </div>
   );
@@ -37,7 +41,7 @@ export default function Learnings() {
         ones. The dashed boxes are where I still need to write something.
       </p>
       <p className="muted" style={{ fontSize: 13 }}>
-        To fill one in, open the file shown at the top of the note and replace{' '}
+        To fill one in, click "Write in this note" (it opens the file on GitHub) or open it locally, and replace{' '}
         <code>&lt;div class="write-here"&gt;&lt;/div&gt;</code> with your own text.
       </p>
 

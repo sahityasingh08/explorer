@@ -13,10 +13,10 @@ export default function Overview({ go }) {
       <p className="lead">It's basically a spell-checker for Java code. You give it your code and a list of rules, and it tells you where the code breaks them.</p>
 
       <div className="stats">
-        <div className="stat"><b>2001</b><span>started</span></div>
-        <div className="stat"><b>{codebase.files.length}</b><span>source files</span></div>
-        <div className="stat"><b>{checks}</b><span>rules</span></div>
-        <div className="stat"><b>{Object.keys(byPkg).length}</b><span>packages</span></div>
+        <button className="stat" onClick={() => document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' })}><b>2001</b><span>started</span></button>
+        <button className="stat" onClick={() => go('files')}><b>{codebase.files.length}</b><span>source files</span></button>
+        <a className="stat" href="https://checkstyle.org/checks.html" target="_blank" rel="noreferrer"><b>{checks}</b><span>rules ↗</span></a>
+        <button className="stat" onClick={() => go('city')}><b>{Object.keys(byPkg).length}</b><span>packages</span></button>
       </div>
 
       <h2>So what does it actually do?</h2>
@@ -95,7 +95,7 @@ export default function Overview({ go }) {
         reason PRs take a few rounds.
       </p>
 
-      <h2>A bit of history</h2>
+      <h2 id="history">A bit of history</h2>
       <table>
         <tbody>{HISTORY.map(([y, t]) => <tr key={y}><td style={{ width: 90 }}><b>{y}</b></td><td>{t}</td></tr>)}</tbody>
       </table>

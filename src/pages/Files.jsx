@@ -127,7 +127,7 @@ export default function Files() {
                     <button className="frow-main" onClick={() => setOpen(isOpen ? null : f.path)} aria-expanded={isOpen}>
                       <span className={'dot ' + f.kind} title={STATUS_LABEL[f.kind]} />
                       <span className="fname">{f.name}</span>
-                      <span className="tag">{roleOf(f)}</span>
+                      <span className="tag" role="button" title={`Show only ${roleOf(f)} files`} onClick={(e) => { e.stopPropagation(); setRole(roleOf(f)); }}>{roleOf(f)}</span>
                       <span className="fdesc">{f.desc}</span>
                       <span className="floc">{f.loc}</span>
                       <span className="chev">{isOpen ? '−' : '+'}</span>
