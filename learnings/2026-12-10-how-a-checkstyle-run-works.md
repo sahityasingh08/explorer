@@ -1,12 +1,12 @@
 # How a Checkstyle run works
 
-*(Starter note: rewrite it in your own words.)*
+Took me a while to get this straight, so writing it down.
 
-- `Main` → `ConfigurationLoader` reads config.xml → `PackageObjectFactory` creates each module by name.
-- `Checker` loops over files; `TreeWalker` parses each `.java` file into a `DetailAST`.
-- Every Check says which token types it wants (`getDefaultTokens`), then gets `visitToken` / `leaveToken` calls.
-- `log(...)` reports a violation → filters may suppress it → loggers print it.
-- A new check must be registered in `PackageObjectFactory` (I did this for FinalPatternVariable and InappropriateJavadocBlockTagsOnField).
+- `Main` starts things, `ConfigurationLoader` reads the config XML, and `PackageObjectFactory` creates each module from its name.
+- `Checker` goes through the files. For `.java` files, `TreeWalker` gets them parsed into a `DetailAST`.
+- Each check says which token types it cares about (`getDefaultTokens`) and then gets `visitToken` / `leaveToken` called for those nodes.
+- When a check finds something it calls `log(...)`. Filters can drop it, and whatever's left gets printed by a logger.
+- New checks have to be registered in `PackageObjectFactory`. I had to do this for FinalPatternVariable and InappropriateJavadocBlockTagsOnField.
 
-## Questions I still have
-- How does `JavaAstVisitor` decide where SEMI goes? (see #3151, #950)
+## Still not sure about
+- How `JavaAstVisitor` decides where SEMI goes (see #3151 and #950)

@@ -325,9 +325,9 @@ export default function City() {
           ))}
         </div>
         <div className="pkglist">
-          <div className="group-label">Engine: runs everything (inner ring)</div>
+          <div className="group-label">Engine (inner ring)</div>
           {pkgs.filter((p) => p.engine).map((p) => <PkgRow key={p.pkg} p={p} />)}
-          <div className="group-label">Rules, by topic (outer ring)</div>
+          <div className="group-label">Checks (outer ring)</div>
           {pkgs.filter((p) => !p.engine).map((p) => <PkgRow key={p.pkg} p={p} />)}
         </div>
       </aside>
@@ -373,7 +373,7 @@ export default function City() {
         <div className="legend2">
           {Object.entries(KIND_LABEL).map(([k, l]) => <span key={k}><span className="sw" style={{ background: COL[k] }} />{l}</span>)}
         </div>
-        <div className="hint">Drag to rotate · scroll to zoom · click a file, double-click to open it · Esc to reset</div>
+        <div className="hint">Drag to spin, scroll to zoom, double-click a file to open it. Esc resets.</div>
         {editorOpen && tabs.length > 0 && (
           <CodeEditor tabs={tabs} active={activeTab} onActivate={setActiveTab} onClose={closeTab}
             onExit={() => setEditorOpen(false)} repoDir={__REPO_DIR__} />
@@ -414,7 +414,7 @@ function FileDetail({ f, onPkg, onOpen }) {
       </div>
       <div className="sec">What it does</div>
       <p style={{ margin: 0 }}>{f.about || f.desc || <span className="empty">No class Javadoc.</span>}</p>
-      <div className="sec">What this folder is for</div>
+      <div className="sec">What this package is for</div>
       <p style={{ margin: 0, fontSize: 13 }}>{PACKAGE_ROLES[f.pkg] || '—'}</p>
       <div className="sec">Open</div>
       <ul>
@@ -463,22 +463,21 @@ function Intro({ files, pkgs, mineCount, onPkg }) {
   const touched = pkgs.filter((p) => p.merged + p.open > 0).sort((a, b) => (b.merged + b.open) - (a.merged + a.open));
   return (
     <>
-      <h3>A map of Checkstyle's code</h3>
+      <h3>Checkstyle's code as a map</h3>
       <p style={{ fontSize: 13 }}>
-        The <b>yellow folder</b> in the middle is the whole project. Each dark folder is a <b>package</b> (a group of
-        related files). The <b>inner ring</b> holds the engine that runs everything; the <b>outer ring</b> holds the
-        rules, grouped by topic. Each page icon is one <code>.java</code> file, and a bigger page means a longer file.
-        <b> Yellow pages are files I changed.</b>
+        The yellow folder in the middle is the project. The dark folders around it are packages. The engine sits in
+        the inner ring and the checks are out on the outer ring. Every page is one <code>.java</code> file (bigger
+        page, longer file), and the yellow ones are files I've worked on.
       </p>
       <div className="kv"><span>{files.length} files</span><span>{pkgs.length} packages</span><span>{mineCount} changed by me</span></div>
-      <div className="sec">Try this</div>
+      <div className="sec">Things to try</div>
       <ul>
-        <li>Press <b>▶ Show how a run flows</b> to see which files your code passes through, in order.</li>
-        <li>Pick <b>Mine</b> on the left to light up only the files I changed.</li>
-        <li>Search <code>FinalPatternVariable</code> to jump to the rule I wrote.</li>
-        <li>Double-click any page to read its code.</li>
+        <li>Hit <b>▶ Show how a run flows</b> to see the path a file takes through the code.</li>
+        <li>Click <b>Mine</b> on the left to only show what I've touched.</li>
+        <li>Search <code>FinalPatternVariable</code> to find the check I wrote.</li>
+        <li>Double-click a page to open its code.</li>
       </ul>
-      <div className="sec">Folders I have worked in</div>
+      <div className="sec">Packages I've worked in</div>
       <ul>
         {touched.map((p) => (
           <li key={p.pkg} style={{ display: 'flex' }}>

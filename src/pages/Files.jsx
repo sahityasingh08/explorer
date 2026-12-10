@@ -83,12 +83,13 @@ export default function Files() {
         <header className="page-head">
           <div className="eyebrow">Reference</div>
           <h1>What each file does</h1>
-          <p className="lead">Every one of Checkstyle's {files.length} code files, explained. Click a row to see more and
-            to read the code.</p>
+          <p className="lead">All {files.length} files in Checkstyle's main source folder. Open a row to read more about
+            it or jump into the code.</p>
           <p className="muted" style={{ fontSize: 13, margin: '-10px 0 0' }}>
-            <b>Check</b> = a rule · <b>Engine</b> = runs the rules · <b>API</b> = building blocks for rule writers ·
-            <b> Filter</b> = hides chosen problems · <b>Output</b> = prints results · <b>Utility</b> = small helpers.
-            A <span className="dot merged" style={{ verticalAlign: -1 }} /> yellow dot means I changed the file.
+            The short descriptions come straight from each class's own Javadoc. The labels are my own grouping:
+            Check is a rule, Engine runs things, API is what check authors build on, Filter hides problems, Output
+            prints them, and Utility is helpers. A <span className="dot merged" style={{ verticalAlign: -1 }} /> yellow
+            dot means I've changed that file.
           </p>
         </header>
 
@@ -134,11 +135,11 @@ export default function Files() {
                       <div className="frow-body">
                         <p className="about">{f.about || f.desc}</p>
                         <dl className="facts">
-                          <dt>Kind</dt><dd>{f.type}{f.parent ? <> · built on top of <code>{f.parent}</code></> : null}</dd>
+                          <dt>Kind</dt><dd>{f.type}{f.parent ? <>, extends <code>{f.parent}</code></> : null}</dd>
                           <dt>Size</dt><dd>{f.loc} lines</dd>
                           <dt>Status</dt><dd><span className={'dot ' + f.kind} /> {STATUS_LABEL[f.kind]}</dd>
                           {f.props.length > 0 && <><dt>Settings</dt><dd className="chips">{f.props.map((x) => <code key={x}>{x}</code>)}</dd></>}
-                          <dt>Test</dt><dd>{f.test ? <a href={GH + f.test} target="_blank" rel="noreferrer">{f.name}Test.java ↗</a> : <span className="muted">no test file with the same name</span>}</dd>
+                          <dt>Test</dt><dd>{f.test ? <a href={GH + f.test} target="_blank" rel="noreferrer">{f.name}Test.java ↗</a> : <span className="muted">no test with a matching name</span>}</dd>
                           {mine.length > 0 && <><dt>My PRs</dt><dd>{mine.map((x) => (
                             <div key={x.number}><a href={x.url} target="_blank" rel="noreferrer">#{x.number}</a> {x.title}
                               <span className="muted"> · {x.state}{PR_NOTES[`${x.repo}#${x.number}`] ? ' · ' + PR_NOTES[`${x.repo}#${x.number}`][0] : ''}</span></div>

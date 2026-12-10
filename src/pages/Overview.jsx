@@ -10,41 +10,39 @@ export default function Overview({ go }) {
   return (
     <>
       <h1>What is Checkstyle</h1>
-      <p className="lead">A spell-checker for Java code. It reads your code and points out places that break your team's style rules.</p>
+      <p className="lead">It's basically a spell-checker for Java code. You give it your code and a list of rules, and it tells you where the code breaks them.</p>
 
       <div className="stats">
-        <div className="stat"><b>2001</b><span>year it started</span></div>
+        <div className="stat"><b>2001</b><span>started</span></div>
         <div className="stat"><b>{codebase.files.length}</b><span>source files</span></div>
-        <div className="stat"><b>{checks}</b><span>rules (checks)</span></div>
-        <div className="stat"><b>{Object.keys(byPkg).length}</b><span>folders (packages)</span></div>
+        <div className="stat"><b>{checks}</b><span>rules</span></div>
+        <div className="stat"><b>{Object.keys(byPkg).length}</b><span>packages</span></div>
       </div>
 
-      <h2>The idea in one minute</h2>
+      <h2>So what does it actually do?</h2>
       <p>
-        A spell-checker in Word underlines mistakes with a red squiggle. That's why Checkstyle's logo has one.
-        Checkstyle does the same for Java, with messages like:
-      </p>
-      <ul>
-        <li>"This line is too long."</li>
-        <li>"This method has no comment explaining it."</li>
-        <li>"This constant should be written in UPPER_CASE."</li>
-      </ul>
-      <p>
-        It <b>only reads</b> the code; it never runs it. Each rule is called a <b>Check</b>. A team chooses the rules it
-        wants in a settings file, so everyone's code looks the same. Two ready-made settings files come with it:
-        Google's style (<code>google_checks.xml</code>) and Sun's (<code>sun_checks.xml</code>).
+        You know the red squiggle Word puts under a typo? Checkstyle does that for Java (and yes, that's why the logo
+        has one). It'll tell you things like "this line is too long", "this method needs a comment" or "constants
+        should be in UPPER_CASE".
       </p>
       <p>
-        You can run it from the command line, from build tools like Maven and Gradle, inside IntelliJ IDEA or
-        Eclipse, or automatically on every change a team makes. Running it by hand looks like this:
+        It never runs your code, it just reads it. Every rule is called a <b>check</b>, and a team picks the ones it
+        cares about in an XML file. Two of those files come built in: <code>google_checks.xml</code> for Google's
+        style and <code>sun_checks.xml</code> for Sun's.
+      </p>
+      <p>
+        Most people never run it by hand. It usually runs through Maven or Gradle, inside IntelliJ or Eclipse, or on
+        every PR in CI. If you do run it yourself, it looks like this:
       </p>
       <pre><code>{`java -jar checkstyle-all.jar -c /google_checks.xml MyFile.java
 [WARN] MyFile.java:12:5: Missing a Javadoc comment. [MissingJavadocMethod]`}</code></pre>
-      <p>Reading that warning: the problem is in <code>MyFile.java</code> at <b>line 12, column 5</b>. It says what's
-        wrong ("Missing a Javadoc comment"), and the name in brackets is the rule that found it.</p>
+      <p>
+        That warning means: in <code>MyFile.java</code>, line 12, column 5, a method has no Javadoc. The name in
+        brackets is the check that caught it.
+      </p>
 
-      <h2>How one run works</h2>
-      <p>When you run Checkstyle, your code passes through these steps in order. Think of a factory line:</p>
+      <h2>What happens when you run it</h2>
+      <p>I found it easiest to think of it as a pipeline. Your file goes through these classes, in this order:</p>
       <div className="flow">
         {PIPELINE.map((p, i) => (
           <span key={p.step} style={{ display: 'contents' }}>
@@ -54,73 +52,74 @@ export default function Overview({ go }) {
         ))}
       </div>
       <table>
-        <thead><tr><th>#</th><th>Step</th><th>What happens, in plain words</th></tr></thead>
+        <thead><tr><th>#</th><th>Class</th><th>What it does</th></tr></thead>
         <tbody>
           {PIPELINE.map((p, i) => (
             <tr key={p.step}>
               <td style={{ width: 36 }}>{i + 1}</td>
-              <td><b>{p.step}</b><div className="muted" style={{ fontSize: 12 }}>folder: <code>{p.pkg}</code></div></td>
+              <td><b>{p.step}</b><div className="muted" style={{ fontSize: 12 }}>in <code>{p.pkg}</code></div></td>
               <td>{p.text}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <div className="note">
-        You don't need to memorise this. In {link('city', 'the 3D codebase')}, press <b>▶ Show how a run flows</b> to
-        see the same path drawn through the real files. Javadoc comments (<code>/** … */</code>) get their own
-        little tree too, so Javadoc rules can look inside comments.
+        If you want to see this on the real files, open {link('city', 'the 3D view')} and hit <b>▶ Show how a run
+        flows</b>. Javadoc checks work a bit differently: the comment itself gets parsed into its own small tree, so
+        those checks can look inside <code>/** … */</code>.
       </div>
 
-      <h2>Words you'll see</h2>
+      <h2>Words that keep coming up</h2>
       <table>
         <tbody>{GLOSSARY.map(([w, m]) => <tr key={w}><td style={{ width: 170 }}><b>{w}</b></td><td>{m}</td></tr>)}</tbody>
       </table>
 
-      <h2>Where things live in the project</h2>
-      <p>The Checkstyle repository has a few main folders. You will mostly work in the first four:</p>
+      <h2>Finding your way around the repo</h2>
+      <p>The repo is big, but most of my time goes into the first four folders here.</p>
       <table>
-        <thead><tr><th>Folder</th><th>What's inside</th></tr></thead>
+        <thead><tr><th>Folder</th><th>What's in it</th></tr></thead>
         <tbody>
-          <tr><td><code>src/main/java</code></td><td>The actual program: the engine and every rule. Browse it in {link('files', 'What each file does')}.</td></tr>
-          <tr><td><code>src/main/resources</code></td><td>The Java grammar, the ready-made Google/Sun settings and the error messages.</td></tr>
-          <tr><td><code>src/test/java</code></td><td>Tests. Every rule has a test class, e.g. <code>LineLengthCheckTest</code>.</td></tr>
-          <tr><td><code>src/test/resources</code></td><td>Small sample Java files used by tests. Lines with a problem are marked with a <code>// violation</code> comment.</td></tr>
+          <tr><td><code>src/main/java</code></td><td>The real code: the engine and all the checks. I've listed every file in {link('files', 'What each file does')}.</td></tr>
+          <tr><td><code>src/main/resources</code></td><td>The Java grammar, the Google and Sun configs, and the message text.</td></tr>
+          <tr><td><code>src/test/java</code></td><td>Tests. Each check has its own, like <code>LineLengthCheckTest</code>.</td></tr>
+          <tr><td><code>src/test/resources</code></td><td>Small Java files the tests run on. A line that should fail has a <code>// violation</code> comment on it.</td></tr>
           <tr><td><code>src/it</code></td><td>Bigger tests that run whole style guides.</td></tr>
-          <tr><td><code>src/site</code>, <code>src/xdocs-examples</code></td><td>The checkstyle.org website and its examples.</td></tr>
-          <tr><td><code>config/</code></td><td>Settings for the many tools that check Checkstyle's own code.</td></tr>
+          <tr><td><code>src/site</code>, <code>src/xdocs-examples</code></td><td>checkstyle.org and the examples on it.</td></tr>
+          <tr><td><code>config/</code></td><td>Config for all the tools that check Checkstyle's own code.</td></tr>
         </tbody>
       </table>
       <p>
-        <b>Why reviews are strict:</b> Checkstyle checks its own code with almost every rule switched on, plus many
-        other tools. One of them, <b>PIT</b>, deliberately breaks your code in small ways and fails the build if
-        no test notices. So every line you change needs a test that really covers it.
+        One thing that surprised me at first: Checkstyle runs on itself with nearly every check turned on, plus a
+        bunch of other tools. One of them is <b>PIT</b>. It makes tiny changes to your code and fails the build if
+        none of your tests notice. So every line you touch needs a test that actually covers it, and that's a big
+        reason PRs take a few rounds.
       </p>
 
-      <h2>A short history</h2>
+      <h2>A bit of history</h2>
       <table>
         <tbody>{HISTORY.map(([y, t]) => <tr key={y}><td style={{ width: 90 }}><b>{y}</b></td><td>{t}</td></tr>)}</tbody>
       </table>
 
-      <h2>The people behind it</h2>
+      <h2>People you'll run into</h2>
       <table>
-        <thead><tr><th>Name</th><th>GitHub</th><th>What they do</th><th>Commits</th></tr></thead>
+        <thead><tr><th>Name</th><th>GitHub</th><th>Who they are</th><th>Commits</th></tr></thead>
         <tbody>
           {PEOPLE.map(([n, gh, r, c]) => (
             <tr key={n}>
               <td>{n}</td>
-              <td>{gh !== '—' ? <a href={`https://github.com/${gh}`} target="_blank" rel="noreferrer">{gh}</a> : '—'}</td>
+              <td>{gh ? <a href={`https://github.com/${gh}`} target="_blank" rel="noreferrer">{gh}</a> : ''}</td>
               <td>{r}</td><td>{c}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="muted" style={{ fontSize: 13 }}>A commit is one saved change. Counts come from the project's own history.</p>
+      <p className="muted" style={{ fontSize: 13 }}>Commit counts are from <code>git shortlog</code> on my local clone.</p>
 
-      <h2>Useful links</h2>
+      <h2>Links I keep open</h2>
       <ul>
-        <li><a href="https://checkstyle.org" target="_blank" rel="noreferrer">checkstyle.org</a>: the official site with every rule explained</li>
-        <li><a href="https://github.com/checkstyle/checkstyle" target="_blank" rel="noreferrer">The code on GitHub</a></li>
-        <li><a href="https://checkstyle.org/writingchecks.html" target="_blank" rel="noreferrer">How to write your own rule</a></li>
+        <li><a href="https://checkstyle.org" target="_blank" rel="noreferrer">checkstyle.org</a>, where every check is documented</li>
+        <li><a href="https://github.com/checkstyle/checkstyle" target="_blank" rel="noreferrer">The repo on GitHub</a></li>
+        <li><a href="https://checkstyle.org/writingchecks.html" target="_blank" rel="noreferrer">Writing your own check</a></li>
         <li><a href="https://github.com/checkstyle/checkstyle/wiki/Checkstyle-GSoC-2026-Project-Ideas" target="_blank" rel="noreferrer">GSoC 2026 project ideas</a></li>
       </ul>
     </>

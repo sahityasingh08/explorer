@@ -12,8 +12,8 @@ export default function Learnings() {
     <>
       <h1>What I learnt</h1>
       <p className="lead">
-        My notes while learning Checkstyle, newest first. To add one, create a file such as
-        <code>learnings/2026-12-12-my-topic.md</code>. It shows up here straight away.
+        Notes I write as I figure things out, newest at the top. Each one is just a markdown file in{' '}
+        <code>learnings/</code>.
       </p>
       {notes.length === 0 && <p>No notes yet.</p>}
       {notes.map(([p, md]) => (
