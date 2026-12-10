@@ -30,3 +30,5 @@ Every push to `main` builds the site and publishes it to GitHub Pages (`.github/
 The workflow checks out Checkstyle at the commit recorded in `src/data/codebase.json`, so the code shown always matches the data.
 
 Checkstyle source files shown on the site are © the Checkstyle authors, LGPL-2.1.
+
+The Checkstyle logo and favicon (`public/`) belong to the Checkstyle project.

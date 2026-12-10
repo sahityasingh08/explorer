@@ -30,7 +30,10 @@ export default function App() {
   return (
     <>
       <div className="topbar">
-        <div className="brand">check<span>style</span> explorer</div>
+        <a className="brand" href="#overview" onClick={() => go('overview')} aria-label="Checkstyle Explorer home">
+          <span className="logo"><img src={`${import.meta.env.BASE_URL}checkstyle-logo.png`} alt="Checkstyle" /></span>
+          <span className="word">explorer</span>
+        </a>
         <nav className="tabs">
           {PAGES.map(([id, label]) => (
             <button key={id} className={page === id ? 'active' : ''} onClick={() => go(id)}>{label}</button>
