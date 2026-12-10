@@ -282,3 +282,15 @@ th { background: var(--grey); font-weight: 600; font-size: 12px; text-transform:
 .files-nav .total { margin: 0 0 14px; }
 .group-label { display: flex; justify-content: space-between; }
 .group-label span { color: var(--faint); font: 11px var(--mono); text-transform: none; letter-spacing: 0; }
+
+/* ---------- learnings ---------- */
+.learning { scroll-margin-top: 70px; }
+.learning h2 { font-size: 15px; margin: 22px 0 8px; }
+.write-here { min-height: 90px; border: 1.5px dashed var(--line-2); border-radius: 8px; background: repeating-linear-gradient(transparent 0 27px, var(--line) 27px 28px); background-position: 0 10px; margin: 4px 0 8px; position: relative; }
+.write-here:empty::before { content: "Write here"; position: absolute; left: 12px; top: 8px; color: var(--faint); font-size: 12.5px; font-style: italic; }
+.issue-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px; margin: 0 0 22px; }
+.issue-index button { display: flex; align-items: center; gap: 9px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 11px; font: inherit; font-size: 13px; cursor: pointer; color: var(--text); }
+.issue-index button:hover { border-color: var(--ink); }
+.issue-index .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.issue-index .left { font: 11px var(--mono); color: var(--red); white-space: nowrap; }
+.issue-index .left.done { color: var(--faint); }
