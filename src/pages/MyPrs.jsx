@@ -2,6 +2,10 @@ import { useState } from 'react';
 import prsData from '../data/prs.json';
 import { PR_NOTES } from '../content.js';
 import Linkify from '../components/Linkify.jsx';
+import { docUrl } from '../links.js';
+
+// PRs that added a check, and that check's page on checkstyle.org.
+const LIVE = { 21466: 'checks/coding/finalpatternvariable.html', 21116: 'checks/javadoc/inappropriatejavadocblocktagsonfield.html' };
 
 const MAIN = 'src/main/java/com/puppycrawl/tools/checkstyle/';
 
@@ -63,6 +67,9 @@ export default function MyPrs() {
             <span className="date">{p.merged || `opened ${p.created}`}</span>
           </div>
           {p.note && <p><Linkify text={p.note} repo={p.repo} /></p>}
+          {p.repo === 'checkstyle/checkstyle' && LIVE[p.number] && (
+            <p className="small"><a href={docUrl(LIVE[p.number])} target="_blank" rel="noreferrer">See this check on checkstyle.org ↗</a></p>
+          )}
           <div className="layer">
             <button className="badge grey" onClick={() => setCat(p.cat)} title="Show only this kind">{p.cat}</button>{' '}
             +{p.additions} / −{p.deletions} · {p.files.length} files · {layerOf(p.files).map(([k, n]) => `${k} (${n})`).join(', ')}

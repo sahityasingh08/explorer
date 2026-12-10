@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { DISCORD_CONTRIBUTORS, DISCORD_INVITE, GH, ME, REPO, q } from '../links.js';
-import { ChatIcon, GitHubIcon } from '../components/Icons.jsx';
+import { CS_SITE, DISCORD_CONTRIBUTORS, DISCORD_INVITE, GH, ME, REPO, q } from '../links.js';
+import { ChatIcon, GitHubIcon, GlobeIcon } from '../components/Icons.jsx';
 
 const ext = { target: '_blank', rel: 'noreferrer' };
 
@@ -32,7 +32,23 @@ export default function Community() {
   return (
     <>
       <h1>Community</h1>
-      <p className="lead">Where the Checkstyle people actually hang out, and the GitHub pages I end up opening every day.</p>
+      <p className="lead">The official site, where the Checkstyle people actually hang out, and the GitHub pages I end up opening every day.</p>
+
+      <section className="hero site">
+        <div className="hero-icon"><img src={`${import.meta.env.BASE_URL}favicon.png`} alt="" width="34" height="34" /></div>
+        <div className="hero-body">
+          <div className="eyebrow">Official website</div>
+          <h2>checkstyle.org</h2>
+          <p>
+            The real docs. Every check has its own page there with all its properties and examples, so whenever this
+            site shows a check you'll find a link straight to its page.
+          </p>
+          <div className="actions">
+            <a className="btn primary" href={CS_SITE} {...ext}><GlobeIcon size={16} /> Open checkstyle.org</a>
+            <a className="btn" href={`${CS_SITE}/checks.html`} {...ext}>All checks</a>
+          </div>
+        </div>
+      </section>
 
       <section className="hero discord">
         <div className="hero-icon"><ChatIcon size={30} /></div>
@@ -71,6 +87,19 @@ export default function Community() {
           </div>
         </div>
       </section>
+
+      <h2>On checkstyle.org</h2>
+      <div className="linkgrid">
+        <LinkCard href={`${CS_SITE}/checks.html`} title="All checks">Every check in one list, grouped like the packages here.</LinkCard>
+        <LinkCard href={`${CS_SITE}/config.html`} title="Configuration">How the XML config file works.</LinkCard>
+        <LinkCard href={`${CS_SITE}/cmdline.html`} title="Command line">Running Checkstyle by hand.</LinkCard>
+        <LinkCard href={`${CS_SITE}/google_style.html`} title="Google style">Which checks cover which rule of Google's guide.</LinkCard>
+        <LinkCard href={`${CS_SITE}/sun_style.html`} title="Sun style">Same thing for Sun's conventions.</LinkCard>
+        <LinkCard href={`${CS_SITE}/filters/index.html`} title="Filters">Ways to suppress violations.</LinkCard>
+        <LinkCard href={`${CS_SITE}/releasenotes.html`} title="Release notes">What changed in each version. My PRs show up here.</LinkCard>
+        <LinkCard href={`${CS_SITE}/checks/coding/finalpatternvariable.html`} title="My check: FinalPatternVariable">Its page on the official site.</LinkCard>
+        <LinkCard href={`${CS_SITE}/checks/javadoc/inappropriatejavadocblocktagsonfield.html`} title="My check: InappropriateJavadocBlockTagsOnField">Its page on the official site.</LinkCard>
+      </div>
 
       <h2>Finding something to work on</h2>
       <div className="linkgrid">

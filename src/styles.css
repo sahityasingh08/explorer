@@ -403,3 +403,6 @@ body.menu-open { overflow: hidden; }
 .learning pre { max-width: 100%; overflow-x: auto; }
 .learning pre code { word-break: normal; }
 @media (max-width: 760px) { .menu-btn { margin-left: auto; } }
+
+.hero.site { background: var(--accent-soft); border: 1px solid #f1df92; }
+.hero.site .hero-icon { background: #fff; border: 1px solid #f1df92; }

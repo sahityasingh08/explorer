@@ -12,10 +12,10 @@ const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'sr
 fs.mkdirSync(OUT, { recursive: true });
 
 // ---------- 1. Codebase ----------
-function walk(dir) {
+function walk(dir, ext = '.java') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = path.join(dir, e.name);
-    return e.isDirectory() ? walk(p) : p.endsWith('.java') ? [p] : [];
+    return e.isDirectory() ? walk(p, ext) : p.endsWith(ext) ? [p] : [];
   });
 }
 
@@ -55,6 +55,17 @@ function describe(src) {
   return { desc, about: about.trim(), type, parent, props: [...new Set(props)].slice(0, 20) };
 }
 
+// Doc pages on checkstyle.org, found from the site sources: checks/<group>/<name>.xml, filters/<name>.xml ...
+const XDOC = path.join(REPO, 'src/site/xdoc');
+const docPages = {};
+for (const dir of ['checks', 'filters', 'filefilters']) {
+  for (const abs of walk(path.join(XDOC, dir), '.xml')) {
+    if (!abs.endsWith('.xml') || abs.endsWith('index.xml')) continue;
+    docPages[path.basename(abs, '.xml')] = path.relative(XDOC, abs).replace(/\.xml$/, '.html');
+  }
+}
+const docOf = (name) => docPages[name.replace(/Check$/, '').toLowerCase()] || null;
+
 const root = path.join(REPO, SRC_ROOT);
 const files = walk(root).map((abs) => {
   const rel = path.relative(REPO, abs);
@@ -70,6 +81,7 @@ const files = walk(root).map((abs) => {
     loc: src.split('\n').length,
     ...describe(src),
     test: fs.existsSync(path.join(REPO, testRel)) ? testRel : null,
+    doc: docOf(parts.at(-1).replace('.java', '')),
   };
 });
 

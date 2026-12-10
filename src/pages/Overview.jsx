@@ -11,6 +11,7 @@ export default function Overview({ go }) {
     <>
       <h1>What is Checkstyle</h1>
       <p className="lead">It's basically a spell-checker for Java code. You give it your code and a list of rules, and it tells you where the code breaks them.</p>
+      <p><a className="btn" href="https://checkstyle.org" target="_blank" rel="noreferrer">Visit the official site, checkstyle.org ↗</a></p>
 
       <div className="stats">
         <button className="stat" onClick={() => document.getElementById('history')?.scrollIntoView({ behavior: 'smooth' })}><b>2001</b><span>started</span></button>

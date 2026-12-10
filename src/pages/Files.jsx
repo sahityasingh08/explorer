@@ -3,6 +3,7 @@ import codebase from '../data/codebase.json';
 import { PACKAGE_ROLES, PR_NOTES } from '../content.js';
 import { fileModel, STATUS_LABEL } from '../model.js';
 import CodeEditor from '../components/CodeEditor.jsx';
+import { docUrl } from '../links.js';
 
 const GH = 'https://github.com/checkstyle/checkstyle/blob/master/';
 
@@ -140,6 +141,7 @@ export default function Files() {
                           <dt>Size</dt><dd>{f.loc} lines</dd>
                           <dt>Status</dt><dd><span className={'dot ' + f.kind} /> {STATUS_LABEL[f.kind]}</dd>
                           {f.props.length > 0 && <><dt>Settings</dt><dd className="chips">{f.props.map((x) => <code key={x}>{x}</code>)}</dd></>}
+                          {f.doc && <><dt>Docs</dt><dd><a href={docUrl(f.doc)} target="_blank" rel="noreferrer">checkstyle.org/{f.doc} ↗</a></dd></>}
                           <dt>Test</dt><dd>{f.test ? <a href={GH + f.test} target="_blank" rel="noreferrer">{f.name}Test.java ↗</a> : <span className="muted">no test with a matching name</span>}</dd>
                           {mine.length > 0 && <><dt>My PRs</dt><dd>{mine.map((x) => (
                             <div key={x.number}><a href={x.url} target="_blank" rel="noreferrer">#{x.number}</a> {x.title}
@@ -149,6 +151,7 @@ export default function Files() {
                         <div className="actions">
                           <button className="btn primary" onClick={() => openCode(f)}>Read the code</button>
                           {__REPO_DIR__ && <a className="btn" href={`vscode://file${__REPO_DIR__}/${f.path}`}>Open in VS Code</a>}
+                          {f.doc && <a className="btn" href={docUrl(f.doc)} target="_blank" rel="noreferrer">Docs on checkstyle.org ↗</a>}
                           <a className="btn" href={GH + f.path} target="_blank" rel="noreferrer">GitHub ↗</a>
                           <a className="btn ghost" href={'#city'} onClick={() => sessionStorage.setItem('focusFile', f.name)}>Show in 3D</a>
                         </div>

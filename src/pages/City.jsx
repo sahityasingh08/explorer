@@ -6,6 +6,7 @@ import codebase from '../data/codebase.json';
 import prsData from '../data/prs.json';
 import { PACKAGE_ROLES, PR_NOTES } from '../content.js';
 import CodeEditor from '../components/CodeEditor.jsx';
+import { docUrl } from '../links.js';
 
 const GH = 'https://github.com/checkstyle/checkstyle/blob/master/';
 const SWEEP = 20; // PRs changing more main files than this count as wide docs/cleanup PRs
@@ -419,6 +420,7 @@ function FileDetail({ f, onPkg, onOpen }) {
       <p style={{ margin: 0, fontSize: 13 }}>{PACKAGE_ROLES[f.pkg] || '—'}</p>
       <div className="sec">Open</div>
       <ul>
+        {f.doc && <li><a href={docUrl(f.doc)} target="_blank" rel="noreferrer">Docs on checkstyle.org ↗</a></li>}
         <li><a href={GH + f.path} target="_blank" rel="noreferrer">Source on GitHub ↗</a></li>
         {f.test ? <li><a href={GH + f.test} target="_blank" rel="noreferrer">{f.test.split('/').pop()} ↗</a></li> : <li className="empty">No matching *Test class</li>}
       </ul>
