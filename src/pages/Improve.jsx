@@ -1,6 +1,6 @@
 import { IDEAS } from '../content.js';
 
-const colour = { Free: 'merged', 'Already fixed': 'grey', Taken: 'open' };
+const colour = { Available: 'merged', 'Already fixed': 'grey', Taken: 'open' };
 
 export default function Improve() {
   return (
@@ -8,7 +8,7 @@ export default function Improve() {
       <h1>What can improve</h1>
       <p className="lead">Places where Checkstyle could be better. I checked each one against the real code and the
         issue list in December 2026.</p>
-      <p>An <b>issue</b> is a reported problem or idea on GitHub. <b>Free</b> means nobody is working on it yet,
+      <p>An <b>issue</b> is a reported problem or idea on GitHub. <b>Available</b> means nobody is working on it yet,
         <b> Already fixed</b> means it only needs closing, and <b>Taken</b> means someone else is on it.</p>
 
       <h2>Specific issues I looked into</h2>

@@ -128,9 +128,9 @@ export const PR_NOTES = {
 };
 
 export const IDEAS = [
-  { issue: 3974, title: 'Complexity score for nested ? : ', status: 'Free', text: 'The NPath rule counts "how many paths" a method has. A nested `a ? 1 : b ? 2 : 3` scores 4, but the same logic written with if/else scores 3. The team first needs to decide which number is right, then the rule can be fixed.', area: 'checks/metrics' },
-  { issue: 3151, title: 'Tree shape of `int a, b;` in a class', status: 'Free', text: 'When several fields are declared on one line, the final semicolon is attached to the first variable in the tree. For local variables it sits beside them instead. The tree should be the same in both cases.', area: 'grammar' },
-  { issue: 950, title: 'Tree shape is inconsistent in places', status: 'Free', text: 'Semicolons, closing braces and comments end up in different spots of the tree depending on the code. Suggestion: split this big issue into three smaller ones.', area: 'grammar' },
+  { issue: 3974, title: 'Complexity score for nested ? : ', status: 'Available', text: 'The NPath rule counts "how many paths" a method has. A nested `a ? 1 : b ? 2 : 3` scores 4, but the same logic written with if/else scores 3. The team first needs to decide which number is right, then the rule can be fixed.', area: 'checks/metrics' },
+  { issue: 3151, title: 'Tree shape of `int a, b;` in a class', status: 'Available', text: 'When several fields are declared on one line, the final semicolon is attached to the first variable in the tree. For local variables it sits beside them instead. The tree should be the same in both cases.', area: 'grammar' },
+  { issue: 950, title: 'Tree shape is inconsistent in places', status: 'Available', text: 'Semicolons, closing braces and comments end up in different spots of the tree depending on the code. Suggestion: split this big issue into three smaller ones.', area: 'grammar' },
   { issue: 4864, title: 'Indentation issue already solved', status: 'Already fixed', text: 'This was fixed by an earlier change (#14121). Only a comment is needed so maintainers can close it.', area: 'checks/indentation' },
   { issue: 3313, title: 'Warning for unclosed HTML in Javadoc', status: 'Already fixed', text: 'An existing option already does this. Only a comment is needed so maintainers can close it.', area: 'checks/javadoc' },
   { issue: 16100, title: 'Markdown-style Javadoc (///)', status: 'Taken', text: 'Newer Java allows comments written with ///. Another contributor already has a PR in review, so better not to compete.', area: 'grammar' },

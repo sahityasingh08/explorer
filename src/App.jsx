@@ -4,8 +4,6 @@ import MyPrs from './pages/MyPrs.jsx';
 import Learnings from './pages/Learnings.jsx';
 import Improve from './pages/Improve.jsx';
 import Files from './pages/Files.jsx';
-import prsData from './data/prs.json';
-import codebase from './data/codebase.json';
 
 const City = lazy(() => import('./pages/City.jsx'));
 
@@ -39,7 +37,6 @@ export default function App() {
             <button key={id} className={page === id ? 'active' : ''} onClick={() => go(id)}>{label}</button>
           ))}
         </nav>
-        <div className="meta">code @ {codebase.commit} · PRs {prsData.generated}</div>
       </div>
       <div className="layout">
         <main className={page === 'city' || page === 'files' ? 'main wide' : 'main'}>
