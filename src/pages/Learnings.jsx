@@ -12,7 +12,8 @@ export default function Learnings() {
     <>
       <h1>What I learnt</h1>
       <p className="lead">
-        Add a file like <code>learnings/2026-12-12-my-topic.md</code> and it appears here instantly. Edit it in any editor.
+        My notes while learning Checkstyle, newest first. To add one, create a file such as
+        <code>learnings/2026-12-12-my-topic.md</code>. It shows up here straight away.
       </p>
       {notes.length === 0 && <p>No notes yet.</p>}
       {notes.map(([p, md]) => (

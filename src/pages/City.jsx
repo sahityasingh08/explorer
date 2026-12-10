@@ -325,9 +325,9 @@ export default function City() {
           ))}
         </div>
         <div className="pkglist">
-          <div className="group-label">Engine (inner ring)</div>
+          <div className="group-label">Engine: runs everything (inner ring)</div>
           {pkgs.filter((p) => p.engine).map((p) => <PkgRow key={p.pkg} p={p} />)}
-          <div className="group-label">Checks (outer ring)</div>
+          <div className="group-label">Rules, by topic (outer ring)</div>
           {pkgs.filter((p) => !p.engine).map((p) => <PkgRow key={p.pkg} p={p} />)}
         </div>
       </aside>
@@ -414,7 +414,7 @@ function FileDetail({ f, onPkg, onOpen }) {
       </div>
       <div className="sec">What it does</div>
       <p style={{ margin: 0 }}>{f.about || f.desc || <span className="empty">No class Javadoc.</span>}</p>
-      <div className="sec">Package role</div>
+      <div className="sec">What this folder is for</div>
       <p style={{ margin: 0, fontSize: 13 }}>{PACKAGE_ROLES[f.pkg] || '—'}</p>
       <div className="sec">Open</div>
       <ul>
@@ -463,20 +463,22 @@ function Intro({ files, pkgs, mineCount, onPkg }) {
   const touched = pkgs.filter((p) => p.merged + p.open > 0).sort((a, b) => (b.merged + b.open) - (a.merged + a.open));
   return (
     <>
-      <h3>Checkstyle codebase</h3>
+      <h3>A map of Checkstyle's code</h3>
       <p style={{ fontSize: 13 }}>
-        The dark folder in the centre is the project. Blue folders are packages: the <b>inner ring</b> is the engine
-        (core, api, grammar, filters, …), the <b>outer ring</b> holds the check categories. Each page icon is one
-        <code>.java</code> file; a bigger page has more lines.
+        The <b>yellow folder</b> in the middle is the whole project. Each dark folder is a <b>package</b> (a group of
+        related files). The <b>inner ring</b> holds the engine that runs everything; the <b>outer ring</b> holds the
+        rules, grouped by topic. Each page icon is one <code>.java</code> file, and a bigger page means a longer file.
+        <b> Yellow pages are files I changed.</b>
       </p>
       <div className="kv"><span>{files.length} files</span><span>{pkgs.length} packages</span><span>{mineCount} changed by me</span></div>
       <div className="sec">Try this</div>
       <ul>
-        <li>Press <b>▶ Show how a run flows</b> to see the path Main → … → DefaultLogger.</li>
-        <li>Pick <b>Mine</b> on the left to see only files your PRs changed.</li>
-        <li>Search <code>FinalPatternVariable</code> to jump to your check.</li>
+        <li>Press <b>▶ Show how a run flows</b> to see which files your code passes through, in order.</li>
+        <li>Pick <b>Mine</b> on the left to light up only the files I changed.</li>
+        <li>Search <code>FinalPatternVariable</code> to jump to the rule I wrote.</li>
+        <li>Double-click any page to read its code.</li>
       </ul>
-      <div className="sec">Packages I have worked in</div>
+      <div className="sec">Folders I have worked in</div>
       <ul>
         {touched.map((p) => (
           <li key={p.pkg} style={{ display: 'flex' }}>

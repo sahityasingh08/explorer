@@ -1,81 +1,109 @@
-import { HISTORY, PEOPLE, PIPELINE } from '../content.js';
+import { GLOSSARY, HISTORY, PEOPLE, PIPELINE } from '../content.js';
 import codebase from '../data/codebase.json';
 
 export default function Overview({ go }) {
   const checks = codebase.files.filter((f) => f.pkg.startsWith('checks') && f.name.endsWith('Check')).length;
   const byPkg = {};
   codebase.files.forEach((f) => { byPkg[f.pkg] = (byPkg[f.pkg] || 0) + 1; });
+  const link = (page, text) => <a href={'#' + page} onClick={(e) => { e.preventDefault(); go(page); }}>{text}</a>;
 
   return (
     <>
       <h1>What is Checkstyle</h1>
-      <p className="lead">A development tool that checks Java source code against a coding standard, automatically.</p>
+      <p className="lead">A spell-checker for Java code. It reads your code and points out places that break your team's style rules.</p>
 
       <div className="stats">
-        <div className="stat"><b>2001</b><span>first commit</span></div>
-        <div className="stat"><b>{codebase.files.length}</b><span>main source files</span></div>
-        <div className="stat"><b>{checks}</b><span>Check classes</span></div>
-        <div className="stat"><b>{Object.keys(byPkg).length}</b><span>packages</span></div>
+        <div className="stat"><b>2001</b><span>year it started</span></div>
+        <div className="stat"><b>{codebase.files.length}</b><span>source files</span></div>
+        <div className="stat"><b>{checks}</b><span>rules (checks)</span></div>
+        <div className="stat"><b>{Object.keys(byPkg).length}</b><span>folders (packages)</span></div>
       </div>
 
-      <h2>What it does</h2>
+      <h2>The idea in one minute</h2>
       <p>
-        Checkstyle reads <code>.java</code> files <b>without running them</b> and reports places that break rules:
-        a missing Javadoc, a brace on the wrong line, a too-long method, an unused import. Every rule is a separate
-        <b> Check</b>; you choose which ones to use in an XML configuration. Ready-made configurations ship with it:
-        <code>google_checks.xml</code> (Google Java Style) and <code>sun_checks.xml</code> (Sun/OpenJDK conventions).
+        A spell-checker in Word underlines mistakes with a red squiggle. That's why Checkstyle's logo has one.
+        Checkstyle does the same for Java, with messages like:
+      </p>
+      <ul>
+        <li>"This line is too long."</li>
+        <li>"This method has no comment explaining it."</li>
+        <li>"This constant should be written in UPPER_CASE."</li>
+      </ul>
+      <p>
+        It <b>only reads</b> the code; it never runs it. Each rule is called a <b>Check</b>. A team chooses the rules it
+        wants in a settings file, so everyone's code looks the same. Two ready-made settings files come with it:
+        Google's style (<code>google_checks.xml</code>) and Sun's (<code>sun_checks.xml</code>).
       </p>
       <p>
-        It runs from the command line, from Maven and Gradle plugins, in CI, and inside IntelliJ IDEA and Eclipse
-        through plugins, so a whole team gets the same feedback on every change.
+        You can run it from the command line, from build tools like Maven and Gradle, inside IntelliJ IDEA or
+        Eclipse, or automatically on every change a team makes. Running it by hand looks like this:
       </p>
       <pre><code>{`java -jar checkstyle-all.jar -c /google_checks.xml MyFile.java
 [WARN] MyFile.java:12:5: Missing a Javadoc comment. [MissingJavadocMethod]`}</code></pre>
+      <p>Reading that warning: the problem is in <code>MyFile.java</code> at <b>line 12, column 5</b>. It says what's
+        wrong ("Missing a Javadoc comment"), and the name in brackets is the rule that found it.</p>
 
       <h2>How one run works</h2>
+      <p>When you run Checkstyle, your code passes through these steps in order. Think of a factory line:</p>
       <div className="flow">
         {PIPELINE.map((p, i) => (
           <span key={p.step} style={{ display: 'contents' }}>
             {i > 0 && <span className="arrow">→</span>}
-            <span className="step" title={p.text}>{p.step}</span>
+            <span className="step" title={p.tech}>{p.step}</span>
           </span>
         ))}
       </div>
       <table>
-        <thead><tr><th>Step</th><th>Package</th><th>What happens</th></tr></thead>
+        <thead><tr><th>#</th><th>Step</th><th>What happens, in plain words</th></tr></thead>
         <tbody>
-          {PIPELINE.map((p) => <tr key={p.step}><td><b>{p.step}</b></td><td><code>{p.pkg}</code></td><td>{p.text}</td></tr>)}
+          {PIPELINE.map((p, i) => (
+            <tr key={p.step}>
+              <td style={{ width: 36 }}>{i + 1}</td>
+              <td><b>{p.step}</b><div className="muted" style={{ fontSize: 12 }}>folder: <code>{p.pkg}</code></div></td>
+              <td>{p.text}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <div className="note">
-        Javadoc checks take a second route: <code>AbstractJavadocCheck</code> parses the comment text with its own
-        grammar (<code>JavadocCommentsLexer.g4 / JavadocCommentsParser.g4</code>) and walks a tree of
-        <code> DetailNode</code>s. See it in <a href="#city" onClick={(e) => { e.preventDefault(); go('city'); }}>the 3D codebase</a>.
+        You don't need to memorise this. In {link('city', 'the 3D codebase')}, press <b>▶ Show how a run flows</b> to
+        see the same path drawn through the real files. Javadoc comments (<code>/** … */</code>) get their own
+        little tree too, so Javadoc rules can look inside comments.
       </div>
 
-      <h2>Repository layout</h2>
-      <pre><code>{`src/main/java/.../checkstyle   engine, api, checks, filters, grammar, xpath, utils, gui
-src/main/resources              .g4 grammars, google_checks.xml, sun_checks.xml, messages
-src/test/java                   one *CheckTest per check
-src/test/resources              Input*.java files with inline "// violation" comments
-src/it                          integration tests (Google/Sun style coverage, XPath regressions)
-src/xdocs-examples              examples shown on the website
-src/site                        checkstyle.org source
-config/                         Checkstyle checks itself + PMD, SpotBugs, Error Prone,
-                                IntelliJ inspections, PIT mutation testing`}</code></pre>
+      <h2>Words you'll see</h2>
+      <table>
+        <tbody>{GLOSSARY.map(([w, m]) => <tr key={w}><td style={{ width: 170 }}><b>{w}</b></td><td>{m}</td></tr>)}</tbody>
+      </table>
+
+      <h2>Where things live in the project</h2>
+      <p>The Checkstyle repository has a few main folders. You will mostly work in the first four:</p>
+      <table>
+        <thead><tr><th>Folder</th><th>What's inside</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/main/java</code></td><td>The actual program: the engine and every rule. Browse it in {link('files', 'What each file does')}.</td></tr>
+          <tr><td><code>src/main/resources</code></td><td>The Java grammar, the ready-made Google/Sun settings and the error messages.</td></tr>
+          <tr><td><code>src/test/java</code></td><td>Tests. Every rule has a test class, e.g. <code>LineLengthCheckTest</code>.</td></tr>
+          <tr><td><code>src/test/resources</code></td><td>Small sample Java files used by tests. Lines with a problem are marked with a <code>// violation</code> comment.</td></tr>
+          <tr><td><code>src/it</code></td><td>Bigger tests that run whole style guides.</td></tr>
+          <tr><td><code>src/site</code>, <code>src/xdocs-examples</code></td><td>The checkstyle.org website and its examples.</td></tr>
+          <tr><td><code>config/</code></td><td>Settings for the many tools that check Checkstyle's own code.</td></tr>
+        </tbody>
+      </table>
       <p>
-        That last line is why PRs are strict: Checkstyle runs on its own code with almost every check on, and PIT
-        fails the build if any changed line is not covered by a test that would notice the change.
+        <b>Why reviews are strict:</b> Checkstyle checks its own code with almost every rule switched on, plus many
+        other tools. One of them, <b>PIT</b>, deliberately breaks your code in small ways and fails the build if
+        no test notices. So every line you change needs a test that really covers it.
       </p>
 
-      <h2>History</h2>
+      <h2>A short history</h2>
       <table>
         <tbody>{HISTORY.map(([y, t]) => <tr key={y}><td style={{ width: 90 }}><b>{y}</b></td><td>{t}</td></tr>)}</tbody>
       </table>
 
-      <h2>Main people</h2>
+      <h2>The people behind it</h2>
       <table>
-        <thead><tr><th>Name</th><th>GitHub</th><th>Role</th><th>Commits</th></tr></thead>
+        <thead><tr><th>Name</th><th>GitHub</th><th>What they do</th><th>Commits</th></tr></thead>
         <tbody>
           {PEOPLE.map(([n, gh, r, c]) => (
             <tr key={n}>
@@ -86,14 +114,14 @@ config/                         Checkstyle checks itself + PMD, SpotBugs, Error 
           ))}
         </tbody>
       </table>
-      <p className="lead">Commit counts from <code>git shortlog</code> of the local clone.</p>
+      <p className="muted" style={{ fontSize: 13 }}>A commit is one saved change. Counts come from the project's own history.</p>
 
-      <h2>Links</h2>
+      <h2>Useful links</h2>
       <ul>
-        <li><a href="https://checkstyle.org" target="_blank" rel="noreferrer">checkstyle.org</a></li>
-        <li><a href="https://github.com/checkstyle/checkstyle" target="_blank" rel="noreferrer">github.com/checkstyle/checkstyle</a></li>
+        <li><a href="https://checkstyle.org" target="_blank" rel="noreferrer">checkstyle.org</a>: the official site with every rule explained</li>
+        <li><a href="https://github.com/checkstyle/checkstyle" target="_blank" rel="noreferrer">The code on GitHub</a></li>
+        <li><a href="https://checkstyle.org/writingchecks.html" target="_blank" rel="noreferrer">How to write your own rule</a></li>
         <li><a href="https://github.com/checkstyle/checkstyle/wiki/Checkstyle-GSoC-2026-Project-Ideas" target="_blank" rel="noreferrer">GSoC 2026 project ideas</a></li>
-        <li><a href="https://checkstyle.org/writingchecks.html" target="_blank" rel="noreferrer">Writing checks guide</a></li>
       </ul>
     </>
   );

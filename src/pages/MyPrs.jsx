@@ -31,12 +31,13 @@ export default function MyPrs() {
   return (
     <>
       <h1>My PRs</h1>
-      <p className="lead">Every PR of mine in Checkstyle and related repos, with what it changed. Click a number to open it on GitHub.</p>
+      <p className="lead">Every change I've sent to Checkstyle and related projects, explained simply.
+        A <b>PR</b> (pull request) is a proposed change; <b>merged</b> means it was accepted. Click a number to open it on GitHub.</p>
       <div className="stats">
-        <div className="stat"><b>{merged.length}</b><span>merged</span></div>
-        <div className="stat"><b>{prs.length - merged.length}</b><span>open</span></div>
-        <div className="stat"><b>{merged.filter((p) => p.repo === 'checkstyle/checkstyle').length}</b><span>merged in main repo</span></div>
-        <div className="stat"><b>+{merged.reduce((s, p) => s + p.additions, 0).toLocaleString()}</b><span>lines added (merged)</span></div>
+        <div className="stat"><b>{merged.length}</b><span>accepted (merged)</span></div>
+        <div className="stat"><b>{prs.length - merged.length}</b><span>waiting for review</span></div>
+        <div className="stat"><b>{merged.filter((p) => p.repo === 'checkstyle/checkstyle').length}</b><span>accepted in Checkstyle itself</span></div>
+        <div className="stat"><b>+{merged.reduce((s, p) => s + p.additions, 0).toLocaleString()}</b><span>lines of code added</span></div>
       </div>
       <div className="chips">
         {cats.map((c) => (
