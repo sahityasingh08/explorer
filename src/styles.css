@@ -275,3 +275,10 @@ th { background: var(--grey); font-weight: 600; font-size: 12px; text-transform:
 .t-type { color: #ffffff; } .t-const { color: #e8d48a; }
 .vsc-status { flex: none; display: flex; gap: 16px; align-items: center; height: 24px; padding: 0 12px; background: var(--accent); color: var(--ink); font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; }
 .vsc-status .right { margin-left: auto; }
+
+/* total file count at the top of the package lists */
+.total { margin: 6px 10px 2px; padding: 10px 12px; background: var(--ink); color: #b4b4ae; border-radius: 8px; font-size: 12.5px; }
+.total b { color: var(--accent); font-size: 15px; }
+.files-nav .total { margin: 0 0 14px; }
+.group-label { display: flex; justify-content: space-between; }
+.group-label span { color: var(--faint); font: 11px var(--mono); text-transform: none; letter-spacing: 0; }

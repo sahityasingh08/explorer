@@ -325,9 +325,10 @@ export default function City() {
           ))}
         </div>
         <div className="pkglist">
-          <div className="group-label">Engine (inner ring)</div>
+          <div className="total"><b>{files.length}</b> files in <b>{pkgs.length}</b> packages</div>
+          <div className="group-label">Engine (inner ring) <span>{pkgs.filter((p) => p.engine).reduce((n, p) => n + p.files.length, 0)} files</span></div>
           {pkgs.filter((p) => p.engine).map((p) => <PkgRow key={p.pkg} p={p} />)}
-          <div className="group-label">Checks (outer ring)</div>
+          <div className="group-label">Checks (outer ring) <span>{pkgs.filter((p) => !p.engine).reduce((n, p) => n + p.files.length, 0)} files</span></div>
           {pkgs.filter((p) => !p.engine).map((p) => <PkgRow key={p.pkg} p={p} />)}
         </div>
       </aside>

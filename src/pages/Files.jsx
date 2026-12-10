@@ -71,6 +71,7 @@ export default function Files() {
   return (
     <div className="filesref">
       <aside className="files-nav">
+        <div className="total"><b>{total}</b> {total === files.length ? 'files' : `of ${files.length} files`} in <b>{shown.length}</b> packages</div>
         <div className="eyebrow">Packages</div>
         {shown.map((p) => (
           <button key={p.pkg} onClick={() => jump(p.pkg)}>
