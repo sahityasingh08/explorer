@@ -137,7 +137,7 @@ export default function Files() {
                       <div className="frow-body">
                         <p className="about">{f.about || f.desc}</p>
                         <dl className="facts">
-                          <dt>Kind</dt><dd>{f.type}{f.parent ? <>, extends <code>{f.parent}</code></> : null}</dd>
+                          <dt>Kind</dt><dd>{f.type}{f.parent ? <>, {f.relation} <code>{f.parent}</code></> : null}</dd>
                           <dt>Size</dt><dd>{f.loc} lines</dd>
                           <dt>Status</dt><dd><span className={'dot ' + f.kind} /> {STATUS_LABEL[f.kind]}</dd>
                           {f.props.length > 0 && <><dt>Settings</dt><dd className="chips">{f.props.map((x) => <code key={x}>{x}</code>)}</dd></>}

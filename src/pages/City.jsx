@@ -2,16 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Billboard } from '@react-three/drei';
 import * as THREE from 'three';
-import codebase from '../data/codebase.json';
-import prsData from '../data/prs.json';
 import { PACKAGE_ROLES, PR_NOTES } from '../content.js';
+import { fileModel, STATUS_LABEL } from '../model.js';
 import CodeEditor from '../components/CodeEditor.jsx';
 import { docUrl } from '../links.js';
 
 const GH = 'https://github.com/checkstyle/checkstyle/blob/master/';
-const SWEEP = 20; // PRs changing more main files than this count as wide docs/cleanup PRs
 const COL = { base: '#d2d2cc', sweep: '#9e9e97', merged: '#f5c518', open: '#55554f', sel: '#0e0e0e', dim: '#ecece8', hub: '#1d1d1b', line: '#cfcfc9' };
-const KIND_LABEL = { merged: 'Changed by my merged PR', open: 'Changed by my open PR', sweep: 'Touched by a wide PR', base: 'Not touched yet' };
 
 // ---------- 3D icon shapes (shared by every node, so the first render stays fast) ----------
 // A .java document: a page with a folded top-right corner.
@@ -65,22 +62,9 @@ const PIPELINE = ['Main', 'ConfigurationLoader', 'PackageObjectFactory', 'Checke
 // ---------- data + layout ----------
 function useModel() {
   return useMemo(() => {
-    const touch = {};
-    for (const p of prsData.prs) {
-      if (p.repo !== 'checkstyle/checkstyle') continue;
-      const mains = p.files.filter((f) => f.path.startsWith('src/main/java/'));
-      for (const f of mains) (touch[f.path] ||= []).push({ ...p, sweep: mains.length > SWEEP });
-    }
-    const groups = {};
-    for (const f of codebase.files) {
-      const prs = touch[f.path] || [];
-      const focused = prs.filter((p) => !p.sweep);
-      const kind = focused.some((p) => p.state === 'open') ? 'open' : focused.length ? 'merged' : prs.length ? 'sweep' : 'base';
-      (groups[f.pkg] ||= []).push({ ...f, prs, kind });
-    }
-    const make = (names, radius, y) => names.map((pkg, i) => {
-      const files = groups[pkg].sort((a, b) => b.loc - a.loc);
-      const a = (i / names.length) * Math.PI * 2;
+    const make = (group, radius, y) => group.map(({ pkg, files: list, engine }, i) => {
+      const files = list.map((f) => ({ ...f })).sort((a, b) => b.loc - a.loc);
+      const a = (i / group.length) * Math.PI * 2;
       const center = new THREE.Vector3(Math.cos(a) * radius, y, Math.sin(a) * radius);
       const r = 1.4 + Math.sqrt(files.length) * 0.62;
       const golden = Math.PI * (3 - Math.sqrt(5));
@@ -91,12 +75,10 @@ function useModel() {
         f.size = 0.16 + Math.sqrt(f.loc) / 95;
       });
       const count = (k) => files.filter((f) => f.kind === k).length;
-      return { pkg, files, center, r, engine: !pkg.startsWith('checks'), merged: count('merged'), open: count('open'), sweep: count('sweep') };
+      return { pkg, files, center, r, engine, merged: count('merged'), open: count('open'), sweep: count('sweep') };
     });
-    const names = Object.keys(groups);
-    const engine = names.filter((n) => !n.startsWith('checks')).sort((a, b) => groups[b].length - groups[a].length);
-    const checks = names.filter((n) => n.startsWith('checks')).sort((a, b) => groups[b].length - groups[a].length);
-    const pkgs = [...make(engine, 15, 5), ...make(checks, 34, -3)];
+    const all = fileModel().pkgs;
+    const pkgs = [...make(all.filter((p) => p.engine), 15, 5), ...make(all.filter((p) => !p.engine), 34, -3)];
     const files = pkgs.flatMap((p) => p.files);
     const byName = Object.fromEntries(files.map((f) => [f.name, f]));
     return { pkgs, files, byName };
@@ -373,7 +355,7 @@ export default function City() {
           {focus && <span className="crumbs"><a href="#city" onClick={(e) => { e.preventDefault(); reset(); }}>checkstyle</a> / <b>{focus}</b>{sel ? <> / {sel.name}</> : null}</span>}
         </div>
         <div className="legend2">
-          {Object.entries(KIND_LABEL).map(([k, l]) => <span key={k}><span className="sw" style={{ background: COL[k] }} />{l}</span>)}
+          {Object.entries(STATUS_LABEL).map(([k, l]) => <span key={k}><span className="sw" style={{ background: COL[k] }} />{l}</span>)}
         </div>
         <div className="hint">Drag to spin, scroll to zoom, double-click a file to open it. Esc resets.</div>
         {editorOpen && tabs.length > 0 && (
@@ -400,7 +382,7 @@ export default function City() {
 }
 
 function Status({ kind }) {
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: COL[kind] }} />{KIND_LABEL[kind]}</span>;
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><span style={{ width: 9, height: 9, borderRadius: '50%', background: COL[kind] }} />{STATUS_LABEL[kind]}</span>;
 }
 
 function FileDetail({ f, onPkg, onOpen }) {

@@ -11,6 +11,19 @@ const SRC_ROOT = 'src/main/java/com/puppycrawl/tools/checkstyle';
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'src', 'data');
 fs.mkdirSync(OUT, { recursive: true });
 
+// The deploy checks out checkstyle/checkstyle at the commit recorded below, so stop early
+// if that commit isn't there, or if the files being read have local edits.
+const git = (...args) => execFileSync('git', ['-C', REPO, ...args]).toString().trim();
+function checkCheckout() {
+  const stop = (why) => { console.error(`${why}\nSwitch ${REPO} to an up-to-date, clean master and try again.`); process.exit(1); };
+  const upstream = git('remote').split('\n')
+    .find((r) => /github\.com[:/]checkstyle\/checkstyle(\.git)?\/?$/.test(git('remote', 'get-url', r)));
+  if (!upstream) stop('No git remote points at checkstyle/checkstyle.');
+  if (!git('for-each-ref', '--contains', 'HEAD', `refs/remotes/${upstream}/`)) stop('The current commit is not in checkstyle/checkstyle, so the deploy could not fetch it.');
+  if (git('status', '--porcelain', '--', 'src/main/java', 'src/site/xdoc')) stop('There are uncommitted changes in src/main/java or src/site/xdoc.');
+}
+checkCheckout();
+
 // ---------- 1. Codebase ----------
 function walk(dir, ext = '.java') {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -40,7 +53,7 @@ function javadocText(raw) {
 function describe(src) {
   const pkgDoc = src.match(/\/\*\*([\s\S]*?)\*\/\s*package\s/);
   const m = src.match(TYPE_DECL) || (pkgDoc && [null, pkgDoc[1], '', 'package docs', '', '']);
-  if (!m) return { desc: '', about: '', type: 'class', parent: null, props: [] };
+  if (!m) return { desc: '', about: '', type: 'class', parent: null, relation: null, props: [] };
   const text = javadocText(m[1]);
   const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
   const desc = (sentences[0] || '').trim().slice(0, 220);
@@ -51,8 +64,9 @@ function describe(src) {
   const ext = m[5].match(/extends\s+([\w.]+)/);
   const impl = m[5].match(/implements\s+([\w.,\s<>]+)/);
   const parent = ext ? ext[1] : impl ? impl[1].split(',')[0].replace(/<.*/, '').trim() : null;
+  const relation = ext ? 'extends' : impl ? 'implements' : null;
   const props = [...src.matchAll(/public\s+(?:final\s+)?void\s+set([A-Z]\w*)\s*\(/g)].map((x) => x[1][0].toLowerCase() + x[1].slice(1));
-  return { desc, about: about.trim(), type, parent, props: [...new Set(props)].slice(0, 20) };
+  return { desc, about: about.trim(), type, parent, relation, props: [...new Set(props)].slice(0, 20) };
 }
 
 // Doc pages on checkstyle.org, found from the site sources: checks/<group>/<name>.xml, filters/<name>.xml ...
@@ -85,8 +99,8 @@ const files = walk(root).map((abs) => {
   };
 });
 
-const headSha = execFileSync('git', ['-C', REPO, 'rev-parse', 'HEAD']).toString().trim();
-const headCommit = execFileSync('git', ['-C', REPO, 'log', '-1', '--format=%h %ad', '--date=short']).toString().trim();
+const headSha = git('rev-parse', 'HEAD');
+const headCommit = git('log', '-1', '--format=%h %ad', '--date=short');
 fs.writeFileSync(path.join(OUT, 'codebase.json'), JSON.stringify({ commit: headCommit, sha: headSha, files }, null, 1));
 console.log(`codebase: ${files.length} files from ${headCommit}`);
 
